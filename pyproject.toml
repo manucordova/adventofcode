@@ -1,17 +1,21 @@
 [project]
 name = "adventofcode"
+version = "0.1.0"
 readme = "README.md"
 description = "Advent of Code helper package"
-version = "0.0.1"
 authors = [
     { name = "Manuel Cordova", email = "manucordova@bluewin.ch" }
 ]
 
 dependencies = [
-    "setuptools>=69.2",
-    "numpy>=1.26",
-    "requests>=2.31",
+    "hatchling>=1.33",
+    "requests>=2.34",
 ]
+requires-python = ">= 3.12"
+
+[project.scripts]
+aoc-init = "adventofcode:initialize"
 
 [build-system]
-requires = ["setuptools", "numpy", "requests"]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"

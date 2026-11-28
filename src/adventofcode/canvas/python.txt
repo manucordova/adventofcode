@@ -1,0 +1,34 @@
+import argparse
+import os
+from pathlib import Path
+
+import adventofcode as aoc
+
+
+class Solution{year}{day_fmt}(aoc.Solution):
+    def __init__(self, date: aoc.Date, input: aoc.Input, root_dir: Path):
+        super().__init__(date, input, root_dir)
+
+    def solve_level_1(self) -> str:
+        return "Level 1 solution"
+
+    def solve_level_2(self) -> str:
+        return "Level 2 solution"
+
+
+if __name__ == "__main__":
+    root_dir = Path(os.path.dirname(__file__)).parent
+    date = aoc.Date({year}, {day})
+    input = aoc.Input(root_dir / "input.txt")
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-l", "--level", type=int, required=True, choices=[1, 2])
+    parser.add_argument("-s", "--submit", action="store_true")
+    args = parser.parse_args()
+
+    solution = Solution{year}{day_fmt}(date, input, root_dir)
+
+    if args.submit:
+        solution.submit(args.level)
+    else:
+        solution.debug(args.level)

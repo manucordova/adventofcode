@@ -163,3 +163,5 @@ cython_debug/
 
 *input.txt
 *instructions.md
+
+.DS_Store
