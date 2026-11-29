@@ -41,6 +41,14 @@ def submit(date: Date, dir: Path, level: int, answer: Any) -> bool:
         pass
     return correct
 
+def run_arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-l", "--level", type=int, required=True, choices=[1, 2])
+    parser.add_argument("-s", "--submit", action="store_true")
+    parser.add_argument("-r", "--repeat", type=int, default=1)
+    args = parser.parse_args()
+    return args
+
 def _parse_date(year, day):
     today = dt.datetime.now()
     if year is None and day is None and today.month == 12:

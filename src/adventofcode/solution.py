@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
+from time import time
 
 from adventofcode.client import Client
 from adventofcode.date import Date
@@ -14,8 +15,13 @@ class Solution(ABC):
         self._input = input
         self._root_dir = root_dir
 
-    def debug(self, level: int):
-        print(self._run(level))
+    def debug(self, level: int, repeat: int):
+        start = time()
+        solution = self._run(level)
+        for _ in range(repeat-1):
+            self._run(level)
+        stop = time()
+        print(f"Solution: {solution} (runtime: {(stop - start) / repeat:.2e}s, {repeat} runs)")
 
     def submit(self, level: int):
         success, comment = self._client.post_answer(level, self._run(level))
