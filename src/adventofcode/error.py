@@ -36,3 +36,13 @@ class WrongLevelError(Exception):
     Exception : WrongLevelError
         The level obtained is invalid.
     """
+
+
+class ThrottleError(Exception):
+    """Error raised when requests have been triggered too often.
+
+    Parameters
+    ----------
+    Exception : ThrottleError
+        Too many requests have been triggered
+    """

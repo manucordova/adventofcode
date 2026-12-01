@@ -1,3 +1,4 @@
+import json
 import os
 import re
 
@@ -5,6 +6,7 @@ import requests as req
 
 from adventofcode.date import Date
 from adventofcode.error import TokenError, UnexpectedResponseError, WrongLevelError
+from adventofcode.throttle import Throttle
 
 TEXT_INCORRECT = "That's not the right answer"
 TEXT_CORRECT = "That's the right answer"
@@ -25,9 +27,13 @@ class Client:
         """
         self._base_url = f"https://adventofcode.com/{date.year}/day/{date.day}"
 
+        self._headers = {"User-Agent": "Code: https://github.com/manucordova/adventofcode; Author: Manuel Cordova; Email: manucordova@ik.me"}
         self._token = os.environ.get("AOC_SESSION_TOKEN", "N/A")
         if self._token == "N/A":
             raise TokenError("AOC session token not found (environment variable: AOC_SESSION_TOKEN)")
+
+        self._cache: dict[str, str] = {}
+        self._throttle = Throttle()
 
     def fetch_instructions(self) -> str:
         """Fetch the instructions for the puzzle.
@@ -50,6 +56,22 @@ class Client:
         """
         return self._fetch_content(self._input_url())
 
+    def fetch_solutions(self) -> str:
+        """Fetch the solutions for the puzzle, if they are available.
+
+        Returns
+        -------
+        str
+            The available puzzle solutions.
+        """
+        solutions = {}
+        for level in [1, 2]:
+            sol = self._fetch_solution(level)
+            if sol is not None:
+                solutions[str(level)] = sol
+        return json.dumps(solutions)
+
+
     def post_answer(self, level: int, answer: str) -> tuple[bool, str]:
         """Post an answer and verifies it.
 
@@ -71,8 +93,11 @@ class Client:
         if level not in [1, 2]:
             raise WrongLevelError(f"Invalid level: {level}")
 
+        self._throttle.verify(self._answer_url())
+
         response = req.post(
             self._answer_url(),
+            headers=self._headers,
             data={"level": str(level), "answer": answer},
             cookies={"session": self._token},
         )
@@ -80,6 +105,7 @@ class Client:
         verdict = "".join(self._get_tag(content, "article"))
 
         if TEXT_CORRECT in verdict:
+            self._cache = {}
             return True, "Right"
 
         if TEXT_INCORRECT in verdict:
@@ -121,8 +147,15 @@ class Client:
         return solutions[0]
 
     def _fetch_content(self, url: str) -> str:
-        response = req.get(url, cookies={"session": self._token})
-        return self._decode_response(response)
+        if self._cache.get(url) is None:
+            self._throttle.verify(url)
+            response = req.get(url, headers=self._headers, cookies={"session": self._token})
+            self._cache[url] = self._decode_response(response)
+
+        content = self._cache.get(url)
+        if content is None:
+            raise UnexpectedResponseError("Could not fetch content")
+        return content
 
     @staticmethod
     def _decode_response(response: req.Response) -> str:
