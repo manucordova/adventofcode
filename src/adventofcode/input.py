@@ -13,3 +13,6 @@ class Input:
 
     def lines(self) -> list[str]:
         return self._input.split("\n")
+
+    def shape(self) -> list[int]:
+        return [self._input.count("\n") + 1, self._input.index("\n")]
