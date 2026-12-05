@@ -26,8 +26,8 @@ class Solution201501(aoc.Solution):
 if __name__ == "__main__":
     root_dir = Path(os.path.dirname(__file__)).parent
     date = aoc.Date(2015, 1)
-    input = aoc.Input(root_dir / "input.txt")
     args = aoc.run_arguments()
+    input = aoc.Input(path=root_dir / "input.txt") if args.input == "" else aoc.Input(content=args.input)
 
     solution = Solution201501(date, input, root_dir)
 

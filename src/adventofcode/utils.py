@@ -30,10 +30,7 @@ def initialize():
     write_file(day_dir / "input.txt", client.fetch_input(), overwrite)
     write_file(day_dir / "instructions.md", client.fetch_instructions(), overwrite)
     write_file(day_dir / "solution.json", client.fetch_solutions(), overwrite)
-
-    solution_file = solution_dir / f"solution.{EXTENSIONS[args.language]}"
-    if overwrite and not solution_file.exists():
-        write_file(solution_file, get_canvas(date, args.language), overwrite)
+    write_file(solution_dir / f"solution.{EXTENSIONS[args.language]}", get_canvas(date, args.language), overwrite)
 
 def submit(date: Date, dir: Path, level: int, answer: Any) -> bool:
 
