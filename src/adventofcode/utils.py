@@ -30,7 +30,10 @@ def initialize():
     write_file(day_dir / "input.txt", client.fetch_input(), overwrite)
     write_file(day_dir / "instructions.md", client.fetch_instructions(), overwrite)
     write_file(day_dir / "solution.json", client.fetch_solutions(), overwrite)
-    write_file(solution_dir / f"solution.{EXTENSIONS[args.language]}", get_canvas(date, args.language), overwrite)
+
+    solution_file = solution_dir / f"solution.{EXTENSIONS[args.language]}"
+    if overwrite and not solution_file.exists():
+        write_file(solution_file, get_canvas(date, args.language), overwrite)
 
 def submit(date: Date, dir: Path, level: int, answer: Any) -> bool:
 
@@ -44,9 +47,11 @@ def submit(date: Date, dir: Path, level: int, answer: Any) -> bool:
 
 def run_arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("-l", "--level", type=int, required=True, choices=[1, 2])
-    parser.add_argument("-s", "--submit", action="store_true")
-    parser.add_argument("-r", "--repeat", type=int, default=1)
+    parser.add_argument("-l", "--level", type=int, required=True, choices=[1, 2], help="select the level to solve")
+    parser.add_argument("-r", "--repeat", type=int, default=1, help="run the solution multiple time to assess timing")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("-s", "--submit", action="store_true", help="submit the solution to the website")
+    group.add_argument("-i", "--input", type=str, default="", help="run the solution on custom input")
     args = parser.parse_args()
     return args
 
@@ -63,6 +68,7 @@ def _parse_date(year, day):
 
 def write_file(path: Path, content: str, overwrite: bool):
     if path.exists() and not overwrite:
-        raise ValueError(f"File already exists: {path}")
+        print(f"File {path} already exists, skipping...")
+        return
     with open(path, "w") as fp:
         fp.write(content)

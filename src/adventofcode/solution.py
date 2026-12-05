@@ -14,7 +14,7 @@ class Solution(ABC):
         self._date = date
         self._client = Client(date)
         self._root_dir = root_dir
-        self._input = Input(self._root_dir / "input.txt")
+        self._input = input
         self._cached_solution = self._load_cached_solution()
 
     def debug(self, level: int, repeat: int):

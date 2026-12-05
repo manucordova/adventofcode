@@ -11,9 +11,7 @@ class Solution202604(aoc.Solution):
     def solve_level_1(self) -> str:
         num_instr = 0
         for line in self._input.lines():
-            # period = self.find_smallest_period(line)
-            period = self.find_smallest_period(line)
-            num_instr += period
+            num_instr += self.find_smallest_period(line)
         return str(num_instr)
 
     def solve_level_2(self) -> str:
@@ -23,12 +21,10 @@ class Solution202604(aoc.Solution):
     def find_smallest_period(code: str) -> int:
         n = len(code)
         for period in range(1, n+1):
-            valid = True
             for i0 in range(period):
                 if len({code[i] for i in range(i0, n, period) if code[i] != "?"}) > 1:
-                    valid = False
                     break
-            if valid:
+            else:
                 return period
         raise RuntimeError("No solution found")
 
@@ -57,8 +53,8 @@ class Solution202604(aoc.Solution):
 if __name__ == "__main__":
     root_dir = Path(os.path.dirname(__file__)).parent
     date = aoc.Date(2026, 4)
-    input = aoc.Input(root_dir / "input.txt")
     args = aoc.run_arguments()
+    input = aoc.Input(path=root_dir / "input.txt") if args.input == "" else aoc.Input(content=args.input)
 
     solution = Solution202604(date, input, root_dir)
 
