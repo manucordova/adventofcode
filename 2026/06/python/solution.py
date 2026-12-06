@@ -124,23 +124,9 @@ class Solution202606(aoc.Solution):
         coordinates = {1: (47, 30), 2: (29, 59), 3: (56, 35)}
         target_id = 2026
 
-        #DEBUG: run the example with input:
-        # 7-8
-        # 6-9,8
-        # 1-4,6
-        # 5-7,6,2
-        # 9-2,4
-        # 3-1
-        # 8-3
-        # coordinates = {1: (11, 20), 2: (10, 22), 3: (12, 20)}
-        # target_id = 7
-
         base_coords = self.get_coordinates(graph)
         x, y = self.transform(base_coords, coordinates, target_id)
         return f"{int(x)},{int(y)}"
-
-        # distances = self.get_distances(graph, {target_id})
-        # return self.solve_distance(coordinates, distances)
 
 
 if __name__ == "__main__":
